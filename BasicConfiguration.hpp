@@ -92,9 +92,9 @@ namespace BRTJUCE {
 
             auto resourcesPath = juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory().getParentDirectory().getChildFile("Resources");
 
-            bool hrtfLoaded = LoadHRTF<BRTListenerModel::CListenerDirectHRTFConvolutionModel>(listenerHRTFModel, resourcesPath.getChildFile(SOFA1_FILEPATH).getFullPathName().toStdString(), logger);
-            bool nearfieldLoaded = LoadNearfield<BRTListenerModel::CListenerDirectHRTFConvolutionModel>(listenerHRTFModel, resourcesPath.getChildFile(SOFA2_FILEPATH).getFullPathName().toStdString(), logger);
-            bool brirLoaded = LoadBRIR<BRTListenerModel::CListenerAmbisonicReverberantVirtualLoudspeakersModel>(listenerReverbModel, resourcesPath.getChildFile(SOFA3_FILEPATH).getFullPathName().toStdString(), 0.0f, 0.0f, 0.0f, 0.0f, logger);
+            bool hrtfLoaded = LoadHRTF<BRTListenerModel::CListenerDirectHRTFConvolutionModel>(listenerHRTFModel, resourcesPath.getChildFile(SOFA1_FILEPATH).getFullPathName().toStdString());
+            bool nearfieldLoaded = LoadNearfield<BRTListenerModel::CListenerDirectHRTFConvolutionModel>(listenerHRTFModel, resourcesPath.getChildFile(SOFA2_FILEPATH).getFullPathName().toStdString());
+            bool brirLoaded = LoadBRIR<BRTListenerModel::CListenerAmbisonicReverberantVirtualLoudspeakersModel>(listenerReverbModel, resourcesPath.getChildFile(SOFA3_FILEPATH).getFullPathName().toStdString(), 0.0f, 0.0f, 0.0f, 0.0f);
 
             return hrtfLoaded && nearfieldLoaded && brirLoaded;
         };
