@@ -29,14 +29,12 @@
 #include <BRTLibrary.h>
 #include "BRT_API_Juce.h"
 
-#include "OSC/OSCLogger.hpp"
-
 #ifndef _BASIC_CONFIGURATION_HPP_
 #define _BASIC_CONFIGURATION_HPP_
 
 #define SOFA1_FILEPATH "3DTI_HRTF_SADIE_II_D2_256s_48000Hz.sofa"
 #define SOFA2_FILEPATH "NearFieldCompensation_ILD_1.2m_48Khz.sofa"
-#define SOFA3_FILEPATH "BRIR_Iglesia_9m.sofa"
+#define SOFA3_FILEPATH "3DTI_BRIR_Trapezoid_48000Hz_3D.sofa"
 
 namespace BRTJUCE {
     class CBasicConfiguration : public CConfiguratorInterface
@@ -44,7 +42,7 @@ namespace BRTJUCE {
     public:
         CBasicConfiguration() = default;
 
-        void Setup(OSCLogger& logger) override {
+        void Setup() override {
 
             brtManager.BeginSetup();
 
@@ -89,13 +87,13 @@ namespace BRTJUCE {
         }
 
         //LoadResources
-        bool LoadResources(OSCLogger& logger) {
+        bool LoadResources() {
 
             auto resourcesPath = juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory().getParentDirectory().getChildFile("Resources");
 
-            bool hrtfLoaded = LoadHRTF<BRTListenerModel::CListenerDirectHRTFConvolutionModel>(listenerHRTFModel, resourcesPath.getChildFile(SOFA1_FILEPATH).getFullPathName().toStdString(), logger);
-            bool nearfieldLoaded = LoadNearfield<BRTListenerModel::CListenerDirectHRTFConvolutionModel>(listenerHRTFModel, resourcesPath.getChildFile(SOFA2_FILEPATH).getFullPathName().toStdString(), logger);
-            bool brirLoaded = LoadBRIR<BRTListenerModel::CListenerAmbisonicReverberantVirtualLoudspeakersModel>(listenerReverbModel, resourcesPath.getChildFile(SOFA3_FILEPATH).getFullPathName().toStdString(), 0.0f, 0.0f, 0.0f, 0.0f, logger);
+            bool hrtfLoaded = LoadHRTF<BRTListenerModel::CListenerDirectHRTFConvolutionModel>(listenerHRTFModel, resourcesPath.getChildFile(SOFA1_FILEPATH).getFullPathName().toStdString());
+            bool nearfieldLoaded = LoadNearfield<BRTListenerModel::CListenerDirectHRTFConvolutionModel>(listenerHRTFModel, resourcesPath.getChildFile(SOFA2_FILEPATH).getFullPathName().toStdString());
+            bool brirLoaded = LoadBRIR<BRTListenerModel::CListenerAmbisonicReverberantVirtualLoudspeakersModel>(listenerReverbModel, resourcesPath.getChildFile(SOFA3_FILEPATH).getFullPathName().toStdString(), 0.0f, 0.0f, 0.0f, 0.0f);
 
             return hrtfLoaded && nearfieldLoaded && brirLoaded;
         };
@@ -112,7 +110,179 @@ namespace BRTJUCE {
                 brtManager.EndSetup();
 				return true;
             }
+            SET_RESULT(RESULT_ERROR_NOTSET, "Error trying to connect sound source to model");
 			return false;
+        }
+
+        void setDirectPathEnabled(bool enabled)
+        {
+            if (listenerHRTFModel == nullptr)
+                return;
+
+            if (enabled) {
+                listenerHRTFModel->EnableModel();
+            }else {
+                listenerHRTFModel->DisableModel();
+            }
+        }
+
+        void setDirectPathGain(int gain)
+        {
+            if (listenerHRTFModel == nullptr)
+                return;
+
+            listenerHRTFModel->SetGain(dBToLinear(gain));
+        }
+
+        void setSpatializationEnabled(bool enabled)
+        {
+            if (listenerHRTFModel == nullptr)
+                return;
+
+            if (enabled) {
+                listenerHRTFModel->EnableSpatialization();
+            }
+            else {
+                listenerHRTFModel->DisableSpatialization();
+            }
+        }
+
+        void setInterpolationEnabled(bool enabled)
+        {
+            if (listenerHRTFModel == nullptr)
+                return;
+
+            if (enabled) {
+                listenerHRTFModel->EnableInterpolation();
+            }
+            else {
+                listenerHRTFModel->DisableInterpolation();
+            }
+        }
+
+        void setNearFieldEnabled(bool enabled)
+        {
+            if (listenerHRTFModel == nullptr)
+                return;
+
+            if (enabled) {
+                listenerHRTFModel->EnableNearFieldEffect();
+            }
+            else {
+                listenerHRTFModel->DisableNearFieldEffect();
+            }
+        }
+
+        void setParallaxEnabled(bool enabled)
+        {
+            if (listenerHRTFModel == nullptr)
+                return;
+
+            if (enabled) {
+                listenerHRTFModel->EnableParallaxCorrection();
+            }
+            else {
+                listenerHRTFModel->DisableParallaxCorrection();
+            }
+        }
+
+        void setITDEnabled(bool enabled)
+        {
+            if (listenerHRTFModel == nullptr)
+                return;
+
+            if (enabled) {
+                listenerHRTFModel->EnableITDSimulation();
+            }
+            else {
+                listenerHRTFModel->DisableITDSimulation();
+            }
+        }
+
+        void setReverbEnabled(bool enabled)
+        {
+            if (listenerReverbModel == nullptr)
+                    return;
+
+            if (enabled) {
+                listenerReverbModel->EnableModel();
+            }else {
+                listenerReverbModel->DisableModel();
+            }
+        }
+
+        void setReverbGain(float gain)
+        {
+            if (listenerReverbModel == nullptr)
+                return;
+
+            listenerReverbModel->SetGain(dBToLinear(gain));
+        }
+
+        void setReverbOrder(int order)
+        {
+            if (listenerReverbModel == nullptr)
+                return;
+
+            listenerReverbModel->SetAmbisonicOrder(order);
+        }
+
+        void setReverbDistanceAttenuation(bool enabled)
+        {
+            if (listenerReverbModel == nullptr)
+                return;
+
+            if (enabled) {
+                listenerReverbModel->EnableDistanceAttenuation();
+            }else {
+                listenerReverbModel->DisableDistanceAttenuation();
+            }
+        }
+
+        void setFreeFieldEnabled(bool enabled)
+        {
+            if (environmentModel == nullptr)
+                return;
+
+            if (enabled) {
+                environmentModel->EnableModel();
+            }else {
+                environmentModel->DisableModel();
+            }
+        }
+
+        void setFreeFieldGain(float gain)
+        {
+            if (environmentModel == nullptr)
+                return;
+
+            environmentModel->SetGain(dBToLinear(gain));
+        }
+
+        void setFreeFieldPropagationDelayEnabled(bool enabled)
+        {
+            if (environmentModel == nullptr)
+                return;
+
+            if (enabled) {
+                environmentModel->EnablePropagationDelay();
+            }
+            else {
+                environmentModel->DisablePropagationDelay();
+            }
+        }
+
+        void setFreeFieldDistanceAttenuation(bool enabled)
+        {
+            if (environmentModel == nullptr)
+                return;
+
+            if (enabled) {
+                environmentModel->EnableDistanceAttenuation();
+            }
+            else {
+                environmentModel->DisableDistanceAttenuation();
+            }
         }
 
         //Getter modelos
@@ -132,6 +302,11 @@ namespace BRTJUCE {
         std::shared_ptr<BRTListenerModel::CListenerDirectHRTFConvolutionModel> listenerHRTFModel;
         std::shared_ptr<BRTListenerModel::CListenerAmbisonicReverberantVirtualLoudspeakersModel> listenerReverbModel;
         std::shared_ptr<BRTEnvironmentModel::CFreeFieldEnvironmentModel> environmentModel;
+
+        float dBToLinear(float db)
+        {
+            return std::pow(10.0f, db / 20.0f);
+        }
     };
 }
 #endif

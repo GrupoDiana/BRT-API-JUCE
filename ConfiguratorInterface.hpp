@@ -35,7 +35,7 @@
 
 #include <BRTLibrary.h>
 #include "AppUtils.hpp"
-#include "../OSC/OSCLogger.hpp"
+
 
 #ifndef _CONFIGURATOR_INTERFACE_HPP_
 #define _CONFIGURATOR_INTERFACE_HPP_
@@ -54,7 +54,7 @@ public:
 
     virtual ~CConfiguratorInterface() = default;
 
-    virtual void Setup(OSCLogger& logger) = 0;
+    virtual void Setup() = 0;
 
     virtual bool ConnectSoundSource(const std::string& _soundSourceID) = 0;
 
@@ -89,7 +89,7 @@ public:
     }
 
     template<typename T>
-    bool LoadHRTF(std::shared_ptr<T> listenerModel, const std::string& filePath, OSCLogger& logger) {
+    bool LoadHRTF(std::shared_ptr<T> listenerModel, const std::string& filePath) {
 
         std::shared_ptr<BRTServices::CSphericalInterpolatedFIRTable> hrtf = std::make_shared<BRTServices::CSphericalInterpolatedFIRTable>();
 
@@ -111,7 +111,7 @@ public:
     }
 
     template<typename T>
-    bool LoadBRIR(std::shared_ptr<T> listenerModel, const std::string& filePath, float _fadeIn, float _riseTime, float _fadeOut, float _fallTime, OSCLogger& logger)
+    bool LoadBRIR(std::shared_ptr<T> listenerModel, const std::string& filePath, float _fadeIn, float _riseTime, float _fadeOut, float _fallTime)
     {
         auto brir = std::make_shared<BRTServices::CSphericalFIRTable>();
 
@@ -136,7 +136,7 @@ public:
     }
 
     template<typename T>
-    bool LoadNearfield(std::shared_ptr<T> listenerModel, const std::string& filePath, OSCLogger& logger)
+    bool LoadNearfield(std::shared_ptr<T> listenerModel, const std::string& filePath)
     {
         std::shared_ptr<BRTServices::CSphericalSOSTable> sosFilter = std::make_shared<BRTServices::CSphericalSOSTable>();
 
@@ -164,6 +164,46 @@ public:
     std::shared_ptr<BRTSourceModel::CSourceOmnidirectionalModel> GetSoundSource(const std::string& _soundSourceID)
     {
         return std::dynamic_pointer_cast<BRTSourceModel::CSourceOmnidirectionalModel>(brtManager.GetSoundSource(_soundSourceID));
+    }
+
+
+
+    void SetupErrorManagement(bool _logFile) {
+
+#ifndef NDEBUG
+        _logFile = true;
+#endif
+
+        if (_logFile) {
+            auto resourcesPath = juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory().getParentDirectory().getChildFile("");
+            // Error management configuration
+            Common::CErrorHandler::Instance().SetVerbosityMode(VERBOSITYMODE_ERRORSANDWARNINGS);
+
+            // Set the error log file path
+            std::string filePath;
+            
+            filePath = resourcesPath.getChildFile("BRT_VST_log.txt").getFullPathName().toStdString();
+            
+            //std::string fileAbsolutePath;
+            /*if (!CAppUtils::GetFileAbsolutePath(filePath, fileAbsolutePath)) {
+                ShowConsoleMessage("Error logs file path could not be found: " + filePath);
+                ShowConsoleMessage("Error logs are not being saved.");
+            }*/
+           
+            Common::CErrorHandler::Instance().SetErrorLogFile(filePath, true);
+            //ofLogVerbose() << "Saving error logs into: " << logFilePath;
+            //ShowConsoleMessage("Saving error logs into: " + filePath);
+
+            SET_RESULT(RESULT_WARNING, "----------------------------------------------------------------------------------------------------------------------------------------------------------");
+            //SET_RESULT(RESULT_WARNING, "---------- BRT VST NEW INTANCE - " + CAppUtils::GetCurrentTime() + " -------------------------------------------------------------------------------------------------------");
+            SET_RESULT(RESULT_WARNING, "----------------------------------------------------------------------------------------------------------------------------------------------------------");
+        }
+        else {            
+            // Error management configuration
+            Common::CErrorHandler::Instance().SetVerbosityMode(VERBOSITY_MODE_SILENT);
+            Common::CErrorHandler::Instance().SetErrorLogFile("", false);
+           // ShowConsoleMessage("Error logs are not being saved.");
+        }
     }
 
 private:
