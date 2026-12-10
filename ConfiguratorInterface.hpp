@@ -5,7 +5,7 @@
 * \brief Declaration of CConfiguratorInterface class
 * \date November 2026
 *
-* \authors 3DI-DIANA Research Group (University of Malaga) 
+* \authors 3DI-DIANA Research Group (University of Malaga)
 * \b Contact: areyes@uma.es
 *
 * \b Copyright: University of Malaga
@@ -46,176 +46,176 @@
 #define LISTENER_ID "defaultListener"
 
 namespace BRTJUCE {
-class CConfiguratorInterface {
+    class CConfiguratorInterface {
 
-public:
+    public:
 
-    CConfiguratorInterface() : lastErrorMessage{""}, listener{ nullptr }{};
+        CConfiguratorInterface() : lastErrorMessage{ "" }, listener{ nullptr } {};
 
-    virtual ~CConfiguratorInterface() = default;
+        virtual ~CConfiguratorInterface() = default;
 
-    virtual void Setup() = 0;
+        virtual void Setup() = 0;
 
-    virtual bool ConnectSoundSource(const std::string& _soundSourceID) = 0;
+        virtual bool ConnectSoundSource(const std::string& _soundSourceID) = 0;
 
-	std::string GetLastErrorMessage() const {
-		return lastErrorMessage;
-	}
-
-    void SetListenerPosition(float x, float y, float z) {
-
-        if (listener == nullptr) {
-            return;
+        std::string GetLastErrorMessage() const {
+            return lastErrorMessage;
         }
 
-        Common::CTransform listenerPosition = listener->GetListenerTransform();
-        listenerPosition.SetPosition(Common::CVector3(x, y, z));
-        listener->SetListenerTransform(listenerPosition);
-    }
+        void SetListenerPosition(float x, float y, float z) {
 
-    BRTBase::CBRTManager& GetBRTManager() {
-        return brtManager;
-    }
+            if (listener == nullptr) {
+                return;
+            }
 
-    std::shared_ptr<BRTSourceModel::CSourceOmnidirectionalModel>CreateSoundSource(const std::string& _soundSourceID)
-    {
-        brtManager.BeginSetup();
-
-        auto source = brtManager.CreateSoundSource<BRTSourceModel::CSourceOmnidirectionalModel>(_soundSourceID);
-
-        brtManager.EndSetup();
-
-        return source;
-    }
-
-    template<typename T>
-    bool LoadHRTF(std::shared_ptr<T> listenerModel, const std::string& filePath) {
-
-        std::shared_ptr<BRTServices::CSphericalInterpolatedFIRTable> hrtf = std::make_shared<BRTServices::CSphericalInterpolatedFIRTable>();
-
-        if (listenerModel == nullptr) {
-            lastErrorMessage = "Listener model not found";
-            return false;
+            Common::CTransform listenerPosition = listener->GetListenerTransform();
+            listenerPosition.SetPosition(Common::CVector3(x, y, z));
+            listener->SetListenerTransform(listenerPosition);
         }
 
-        bool hrtfSofaLoaded = AppUtils::LoadHRTFSofaFile(filePath, hrtf);
-
-        if (hrtfSofaLoaded) {
-            listenerModel->SetHRTF(hrtf);
-            return true;
-        }
-        else {
-            lastErrorMessage = "Failed to load HRTF";
-        }
-        return false;
-    }
-
-    template<typename T>
-    bool LoadBRIR(std::shared_ptr<T> listenerModel, const std::string& filePath, float _fadeIn, float _riseTime, float _fadeOut, float _fallTime)
-    {
-        auto brir = std::make_shared<BRTServices::CSphericalFIRTable>();
-
-        if (listenerModel == nullptr) {
-            lastErrorMessage = "Listener model not found";
-            return false;
+        BRTBase::CBRTManager& GetBRTManager() {
+            return brtManager;
         }
 
-        bool brirLoaded = AppUtils::LoadBRIRSofaFile(filePath, brir, _fadeIn, _riseTime, _fadeOut, _fallTime);
-
-        if (brirLoaded)
+        std::shared_ptr<BRTSourceModel::CSourceOmnidirectionalModel>CreateSoundSource(const std::string& _soundSourceID)
         {
-            listenerModel->RemoveHRBRIR();
-            listenerModel->SetHRBRIR(brir);
-            return true;
-        }
-        else
-        {
-            lastErrorMessage = "Failed to load BRIR";
-        }
-        return false;
-    }
+            brtManager.BeginSetup();
 
-    template<typename T>
-    bool LoadNearfield(std::shared_ptr<T> listenerModel, const std::string& filePath)
-    {
-        std::shared_ptr<BRTServices::CSphericalSOSTable> sosFilter = std::make_shared<BRTServices::CSphericalSOSTable>();
+            auto source = brtManager.CreateSoundSource<BRTSourceModel::CSourceOmnidirectionalModel>(_soundSourceID);
 
-        if (listenerModel == nullptr) {
-            lastErrorMessage = "Listener model not found";
+            brtManager.EndSetup();
+
+            return source;
+        }
+
+        template<typename T>
+        bool LoadHRTF(std::shared_ptr<T> listenerModel, const std::string& filePath) {
+
+            std::shared_ptr<BRTServices::CSphericalInterpolatedFIRTable> hrtf = std::make_shared<BRTServices::CSphericalInterpolatedFIRTable>();
+
+            if (listenerModel == nullptr) {
+                lastErrorMessage = "Listener model not found";
+                return false;
+            }
+
+            bool hrtfSofaLoaded = AppUtils::LoadHRTFSofaFile(filePath, hrtf);
+
+            if (hrtfSofaLoaded) {
+                listenerModel->SetHRTF(hrtf);
+                return true;
+            }
+            else {
+                lastErrorMessage = "Failed to load HRTF";
+            }
             return false;
         }
 
-        bool nearFieldFilterLoaded = AppUtils::LoadNearFieldSOSFilter(filePath, sosFilter);
+        template<typename T>
+        bool LoadBRIR(std::shared_ptr<T> listenerModel, const std::string& filePath, float _fadeIn, float _riseTime, float _fadeOut, float _fallTime)
+        {
+            auto brir = std::make_shared<BRTServices::CSphericalFIRTable>();
 
-        if (nearFieldFilterLoaded) {
-            listenerModel->SetNearFieldCompensationFilters(sosFilter);
-            return true;
+            if (listenerModel == nullptr) {
+                lastErrorMessage = "Listener model not found";
+                return false;
+            }
+
+            bool brirLoaded = AppUtils::LoadBRIRSofaFile(filePath, brir, _fadeIn, _riseTime, _fadeOut, _fallTime);
+
+            if (brirLoaded)
+            {
+                listenerModel->RemoveHRBRIR();
+                listenerModel->SetHRBRIR(brir);
+                return true;
+            }
+            else
+            {
+                lastErrorMessage = "Failed to load BRIR";
+            }
+            return false;
         }
-        else {
-            lastErrorMessage = "Failed to load near-field ILD filter";
+
+        template<typename T>
+        bool LoadNearfield(std::shared_ptr<T> listenerModel, const std::string& filePath)
+        {
+            std::shared_ptr<BRTServices::CSphericalSOSTable> sosFilter = std::make_shared<BRTServices::CSphericalSOSTable>();
+
+            if (listenerModel == nullptr) {
+                lastErrorMessage = "Listener model not found";
+                return false;
+            }
+
+            bool nearFieldFilterLoaded = AppUtils::LoadNearFieldSOSFilter(filePath, sosFilter);
+
+            if (nearFieldFilterLoaded) {
+                listenerModel->SetNearFieldCompensationFilters(sosFilter);
+                return true;
+            }
+            else {
+                lastErrorMessage = "Failed to load near-field ILD filter";
+            }
+            return false;
         }
-        return false;
-    }
 
-    std::shared_ptr<BRTBase::CListener> GetListener() {
-        return listener;
-    }
+        std::shared_ptr<BRTBase::CListener> GetListener() {
+            return listener;
+        }
 
-    std::shared_ptr<BRTSourceModel::CSourceOmnidirectionalModel> GetSoundSource(const std::string& _soundSourceID)
-    {
-        return std::dynamic_pointer_cast<BRTSourceModel::CSourceOmnidirectionalModel>(brtManager.GetSoundSource(_soundSourceID));
-    }
+        std::shared_ptr<BRTSourceModel::CSourceOmnidirectionalModel> GetSoundSource(const std::string& _soundSourceID)
+        {
+            return std::dynamic_pointer_cast<BRTSourceModel::CSourceOmnidirectionalModel>(brtManager.GetSoundSource(_soundSourceID));
+        }
 
 
 
-    void SetupErrorManagement(bool _logFile) {
+        void SetupErrorManagement(bool _logFile) {
 
 #ifndef NDEBUG
-        _logFile = true;
+            _logFile = true;
 #endif
 
-        if (_logFile) {
-            auto resourcesPath = juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory().getParentDirectory().getChildFile("");
-            // Error management configuration
-            Common::CErrorHandler::Instance().SetVerbosityMode(VERBOSITYMODE_ERRORSANDWARNINGS);
+            if (_logFile) {
+                auto resourcesPath = juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory().getParentDirectory().getChildFile("");
+                // Error management configuration
+                Common::CErrorHandler::Instance().SetVerbosityMode(VERBOSITYMODE_ERRORSANDWARNINGS);
 
-            // Set the error log file path
-            std::string filePath;
-            
-            filePath = resourcesPath.getChildFile("BRT_VST_log.txt").getFullPathName().toStdString();
-            
-            //std::string fileAbsolutePath;
-            /*if (!CAppUtils::GetFileAbsolutePath(filePath, fileAbsolutePath)) {
-                ShowConsoleMessage("Error logs file path could not be found: " + filePath);
-                ShowConsoleMessage("Error logs are not being saved.");
-            }*/
-           
-            Common::CErrorHandler::Instance().SetErrorLogFile(filePath, true);
-            //ofLogVerbose() << "Saving error logs into: " << logFilePath;
-            //ShowConsoleMessage("Saving error logs into: " + filePath);
+                // Set the error log file path
+                std::string filePath;
 
-            SET_RESULT(RESULT_WARNING, "----------------------------------------------------------------------------------------------------------------------------------------------------------");
-            //SET_RESULT(RESULT_WARNING, "---------- BRT VST NEW INTANCE - " + CAppUtils::GetCurrentTime() + " -------------------------------------------------------------------------------------------------------");
-            SET_RESULT(RESULT_WARNING, "----------------------------------------------------------------------------------------------------------------------------------------------------------");
+                filePath = resourcesPath.getChildFile("BRT_VST_log.txt").getFullPathName().toStdString();
+
+                //std::string fileAbsolutePath;
+                /*if (!CAppUtils::GetFileAbsolutePath(filePath, fileAbsolutePath)) {
+                    ShowConsoleMessage("Error logs file path could not be found: " + filePath);
+                    ShowConsoleMessage("Error logs are not being saved.");
+                }*/
+
+                Common::CErrorHandler::Instance().SetErrorLogFile(filePath, true);
+                //ofLogVerbose() << "Saving error logs into: " << logFilePath;
+                //ShowConsoleMessage("Saving error logs into: " + filePath);
+
+                SET_RESULT(RESULT_WARNING, "----------------------------------------------------------------------------------------------------------------------------------------------------------");
+                //SET_RESULT(RESULT_WARNING, "---------- BRT VST NEW INTANCE - " + CAppUtils::GetCurrentTime() + " -------------------------------------------------------------------------------------------------------");
+                SET_RESULT(RESULT_WARNING, "----------------------------------------------------------------------------------------------------------------------------------------------------------");
+            }
+            else {
+                // Error management configuration
+                Common::CErrorHandler::Instance().SetVerbosityMode(VERBOSITY_MODE_SILENT);
+                Common::CErrorHandler::Instance().SetErrorLogFile("", false);
+                // ShowConsoleMessage("Error logs are not being saved.");
+            }
         }
-        else {            
-            // Error management configuration
-            Common::CErrorHandler::Instance().SetVerbosityMode(VERBOSITY_MODE_SILENT);
-            Common::CErrorHandler::Instance().SetErrorLogFile("", false);
-           // ShowConsoleMessage("Error logs are not being saved.");
-        }
-    }
 
-private:
-    
+    private:
 
 
-protected:
 
-    ///  Attribues    
-    BRTBase::CBRTManager brtManager;
-    std::shared_ptr<BRTBase::CListener> listener;
-	std::string lastErrorMessage;
-};
+    protected:
+
+        ///  Attribues    
+        BRTBase::CBRTManager brtManager;
+        std::shared_ptr<BRTBase::CListener> listener;
+        std::string lastErrorMessage;
+    };
 }
 #endif

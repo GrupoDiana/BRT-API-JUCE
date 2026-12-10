@@ -108,10 +108,10 @@ namespace BRTJUCE {
                 listenerReverbModel->ConnectSoundSource(_soundSourceID);
 
                 brtManager.EndSetup();
-				return true;
+                return true;
             }
             SET_RESULT(RESULT_ERROR_NOTSET, "Error trying to connect sound source to model");
-			return false;
+            return false;
         }
 
         void setDirectPathEnabled(bool enabled)
@@ -121,7 +121,8 @@ namespace BRTJUCE {
 
             if (enabled) {
                 listenerHRTFModel->EnableModel();
-            }else {
+            }
+            else {
                 listenerHRTFModel->DisableModel();
             }
         }
@@ -202,11 +203,12 @@ namespace BRTJUCE {
         void setReverbEnabled(bool enabled)
         {
             if (listenerReverbModel == nullptr)
-                    return;
+                return;
 
             if (enabled) {
                 listenerReverbModel->EnableModel();
-            }else {
+            }
+            else {
                 listenerReverbModel->DisableModel();
             }
         }
@@ -234,7 +236,8 @@ namespace BRTJUCE {
 
             if (enabled) {
                 listenerReverbModel->EnableDistanceAttenuation();
-            }else {
+            }
+            else {
                 listenerReverbModel->DisableDistanceAttenuation();
             }
         }
@@ -246,7 +249,8 @@ namespace BRTJUCE {
 
             if (enabled) {
                 environmentModel->EnableModel();
-            }else {
+            }
+            else {
                 environmentModel->DisableModel();
             }
         }
