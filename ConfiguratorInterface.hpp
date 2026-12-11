@@ -175,7 +175,10 @@ namespace BRTJUCE {
 #endif
 
             if (_logFile) {
-                auto resourcesPath = juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory().getParentDirectory().getChildFile("");
+                auto resourcesPath = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory).getChildFile("BRT_1SOURCE");
+
+                resourcesPath.createDirectory();
+
                 // Error management configuration
                 Common::CErrorHandler::Instance().SetVerbosityMode(VERBOSITYMODE_ERRORSANDWARNINGS);
 
