@@ -68,7 +68,7 @@ namespace BRTJUCE {
             }
 
             environmentModel->EnableDistanceAttenuation();
-            environmentModel->EnablePropagationDelay();
+            //environmentModel->EnablePropagationDelay();
 
             brtManager.EndSetup();
         }
