@@ -31,5 +31,6 @@
 #include "AppUtils.hpp"
 #include "ConfiguratorInterface.hpp"
 #include "BasicConfiguration.hpp"
+#include "OSCManager.hpp"
 
 #endif
