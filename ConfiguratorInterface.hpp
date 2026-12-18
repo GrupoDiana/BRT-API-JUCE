@@ -40,8 +40,8 @@
 #ifndef _CONFIGURATOR_INTERFACE_HPP_
 #define _CONFIGURATOR_INTERFACE_HPP_
 
-#define LISTENER_HRTF_MODEL_ID "listenerHRTF1"
-#define LISTENER_REVERB_MODEL_ID "listenerREVERB1"
+#define LISTENER_HRTF_MODEL_ID "DirectPath"
+#define LISTENER_REVERB_MODEL_ID "ReverbPath"
 #define ENVIRONMENT_FREEFIELD_MODEL_ID "FreeField"
 #define LISTENER_ID "defaultListener"
 

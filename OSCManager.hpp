@@ -3,6 +3,10 @@
 
 #include <juce_core/juce_core.h>
 #include <juce_osc/juce_osc.h>
+#include <vector>
+#include <memory>
+#include "OSCCommand.hpp"
+#include "OSCCommandList.hpp"
 
 #include <queue>
 
@@ -130,6 +134,28 @@ public:
         return true;
     }
 
+    void ProcessMessages()
+    {
+        juce::OSCMessage message("/empty");
+        while (ReceiveMessage(message))
+        {
+            bool commandFound = false;
+
+            for (const auto& command : commandsList){
+                if (command->IsMyAddress(message.getAddressPattern().toString())){
+
+                    commandFound = true;
+                    command->ExecuteWithEcho(message);
+                    break;
+                }
+            }
+
+            if (!commandFound){
+                Warning("OSCManager", "Unknown OSC command: " + message.getAddressPattern().toString());
+            }
+        }
+    }
+
 
     // ============================================================
     // LOG
@@ -174,6 +200,21 @@ public:
         return receiverInitialized;
     }
 
+    void SetProcessor(BRT_1SOURCEAudioProcessor* processor)
+    {
+        this->processor = processor;
+    }
+
+    template <typename T>
+    void CreateCommandWithEcho(const juce::String& command, typename T::Callback callback)
+    {
+        std::shared_ptr<T> newCommand = std::make_shared<T>(command, callback, processor);
+
+        newCommand->EnableEcho();
+
+        commandsList.push_back(newCommand);
+    }
+
 
 private:
 
@@ -199,6 +240,10 @@ private:
 
     std::queue<juce::OSCMessage> receivedMessages;
     juce::CriticalSection receiveLock;
+
+
+    BRT_1SOURCEAudioProcessor* processor = nullptr;
+    std::vector<std::shared_ptr<OSCCommand>> commandsList;
 
 
     // ============================================================
@@ -228,7 +273,7 @@ private:
         case Level::Error:   levelText = "ERROR";   break;
         }
 
-        juce::OSCMessage oscMessage("/BONGO/log");
+        juce::OSCMessage oscMessage("/BRT-Plugin/log");
 
         oscMessage.addArgument(juce::OSCArgument(levelText));
         oscMessage.addArgument(juce::OSCArgument(source));
@@ -236,7 +281,7 @@ private:
 
         if (!SendMessage(oscMessage))
         {
-            DBG("[BONGO][" + levelText + "][" + source + "] " + message);
+            DBG("[BRT-Plugin][" + levelText + "][" + source + "] " + message);
         }
     }
 
